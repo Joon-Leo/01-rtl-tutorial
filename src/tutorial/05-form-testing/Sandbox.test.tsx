@@ -52,4 +52,75 @@ describe("05-form-testing", () => {
     await user.type(confirmPasswordInputElement, "1234");
     expect(confirmPasswordInputElement).toHaveValue("1234");
   });
+  test("shoud show email error if email is invalid", async () => {
+    const { emailInputElement, submitButton } = getFormElement();
+    expect(screen.queryByText(/invalid email/i)).not.toBeInTheDocument();
+
+    await user.type(emailInputElement, "invalid");
+    await user.click(submitButton);
+
+    expect(screen.getByText(/invalid email/i)).toBeInTheDocument();
+  });
+
+  test("should show password error if password is less than 5 charaters", async () => {
+    const { emailInputElement, submitButton, passwordInputElement } =
+      getFormElement();
+
+    expect(
+      screen.queryByText(/Password must be at least 5 characters/i)
+    ).not.toBeInTheDocument();
+
+    await user.type(emailInputElement, "test@test.com");
+    await user.type(passwordInputElement, "abcd");
+    await user.click(submitButton);
+
+    expect(
+      screen.getByText(/Password must be at least 5 characters/i)
+    ).toBeInTheDocument();
+  });
+
+  test("should show password error if passwords don not match", async () => {
+    const {
+      emailInputElement,
+      submitButton,
+      passwordInputElement,
+      confirmPasswordInputElement,
+    } = getFormElement();
+    const errorMsg = /Passwords do not match/i;
+
+    expect(screen.queryByText(errorMsg)).not.toBeInTheDocument();
+
+    await user.type(emailInputElement, "test@test.com");
+    await user.type(passwordInputElement, "secret");
+    await user.type(confirmPasswordInputElement, "notsecret");
+    await user.click(submitButton);
+
+    expect(screen.getByText(errorMsg)).toBeInTheDocument();
+  });
+
+  test("valid inputs show no errors and clear fields", async () => {
+    const {
+      emailInputElement,
+      submitButton,
+      passwordInputElement,
+      confirmPasswordInputElement,
+    } = getFormElement();
+
+    await user.type(emailInputElement, "test@test.com");
+    await user.type(passwordInputElement, "secret");
+    await user.type(confirmPasswordInputElement, "secret");
+    await user.click(submitButton);
+
+    expect(screen.queryByText(/invalid email/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/password must be at least 5 charaters/i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/password do not match/i)
+    ).not.toBeInTheDocument();
+
+    expect(emailInputElement).toHaveValue("");
+    expect(passwordInputElement).toHaveValue("");
+    expect(confirmPasswordInputElement).toHaveValue("");
+  });
 });

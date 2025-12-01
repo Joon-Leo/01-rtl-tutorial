@@ -1,4 +1,27 @@
-const Sandbox = () => {
-  return <div>Sandbox</div>;
+import { useState } from "react";
+import Form from "./Form";
+import List from "./List";
+
+export type Review = {
+  email: string;
+  rating: string;
+  text: string;
 };
+
+function Sandbox() {
+  const [reviews, setReviews] = useState<Review[]>([]);
+
+  const addReview = (review: Review) => {
+    setReviews([...reviews, review]);
+  };
+
+  return (
+    <div className="mx-auto max-w-xl p-8">
+      <h1 className="text-2xl font-bold mb-8">Reviews App</h1>
+      <Form onSubmit={addReview} />
+      <List reviews={reviews} />
+    </div>
+  );
+}
+
 export default Sandbox;
